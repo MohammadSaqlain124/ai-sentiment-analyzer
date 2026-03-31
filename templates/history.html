@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h2>📜 Analysis History</h2>
+
+    <table border="1" width="100%">
+        <tr>
+            <th>Text</th>
+            <th>Sentiment</th>
+            <th>Score</th>
+        </tr>
+
+        {% for r in records %}
+        <tr>
+            <td>{{ r.text }}</td>
+            <td>{{ r.label }}</td>
+            <td>{{ "%.2f"|format(r.score) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+    <a href="/download">⬇ Download CSV</a><br><br>
+    <a href="/">⬅ Back</a>
+</div>
+
+</body>
+</html>

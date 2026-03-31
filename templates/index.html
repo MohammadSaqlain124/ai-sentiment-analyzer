@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Sentiment Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h2>🤖 Sentiment Analyzer</h2>
+
+    <textarea id="text" placeholder="Type your text here..."></textarea>
+
+    <button onclick="analyze()">Analyze</button>
+
+    <p id="result"></p>
+
+    <canvas id="chart"></canvas>
+
+    <br>
+    <a href="/history">📜 View History</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let chart;
+
+async function analyze() {
+    const text = document.getElementById("text").value;
+
+    const res = await fetch("/analyze", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ text })
+    });
+
+    const data = await res.json();
+
+    document.getElementById("result").innerText =
+        `Sentiment: ${data.label} (Confidence: ${data.score})`;
+
+    updateChart(data);
+}
+
+function updateChart(data) {
+    const ctx = document.getElementById('chart');
+
+    if (chart) chart.destroy();
+
+    let positive = data.label === "POSITIVE" ? data.score : 1 - data.score;
+    let negative = data.label === "NEGATIVE" ? data.score : 1 - data.score;
+
+    chart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Positive', 'Negative'],
+            datasets: [{
+                data: [positive, negative]
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
